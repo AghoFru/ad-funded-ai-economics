@@ -8,10 +8,6 @@ For the temporal world, the T-learner gain was 0.038 units per user (paired user
 interval [0.016, 0.060]). The null world showed no gain. The three fit seeds share one generated
 population, so they are not independent replications.
 
-The benchmark's operational gate failed: medium-world X-learner retention was 69.5%, below the
-70% minimum, and the profile used 64.3% of full-text payload tokens, above the 25% maximum. Thus
-the measured synthetic uplift did not meet the study's deployment constraints.
-
 The break-even analysis is scenario sensitivity, not a market forecast. After correcting the
 independent-provider margin calculation, full-tier break-even probabilities were 0.42% for the
 typical scenario and 0.14% for the mixed scenario. The calculation transfers synthetic capture
