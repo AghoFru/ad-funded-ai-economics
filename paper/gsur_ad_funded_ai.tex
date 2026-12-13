@@ -1,0 +1,351 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{pdflscape}
+\usepackage{booktabs,longtable,tabularx,graphicx,amsmath,amssymb}
+\usepackage{microtype,hyperref,url}
+\usepackage{caption}
+\usepackage{placeins}
+\hypersetup{colorlinks=true,allcolors=blue}
+\setlength{\emergencystretch}{2em}
+\title{Decoupled Soft-State Modeling for Conversational Ad Uplift\\
+\large Controlled Causal Benchmarks, Temporal Supersession, and Break-Even Economics for Ad-Funded AI}
+\author{Anonymous Author(s)}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Free AI assistants can be funded through ads placed in answers, sponsored modules below
+answers, off-chat targeting, signal licensing, or subscriptions and commerce. We compare
+these routes and evaluate a decoupled soft-state user representation for synthetic ad
+uplift. The architecture extracts turn-level commercial state, then sends a compact
+representation to a separate treatment-effect ranker. In a controlled 3,000-user
+simulation, GS-UR improved policy value over behavior targeting in medium, strong, and
+temporal worlds, but not the conditional null. On temporal supersession its T-learner
+gain was 0.038 per user (paired user-bootstrap 95\% CI [0.016, 0.060]); a static-fact
+T-learner did not clear zero. The strict operational gate failed: medium-world X-learner
+retention was 69.5\%, and task-payload tokens were 64.3\% of full-text tokens, above a
+25\% target. Cost frontiers are conditional calculations, not observed ad revenue.
+Generated conversations and outcomes limit every causal conclusion to this simulator.
+\end{abstract}
+
+\section{The free-AI monetization dilemma}
+Five routes expose different tradeoffs. (1) In-output ads can earn attention close to
+the answer but risk confusing commercial persuasion with neutral assistance. Human
+perception studies document concerns about disclosure, answer quality, and trust
+\cite{tang2025}. (2) Below-response sponsored cards keep the answer separate. OpenAI
+describes labeled placements and separation from its answer system \cite{openai2026adshelp}.
+Digiday reported advertiser adoption rising while conversion and attribution evidence
+remained unsettled. Its cited ecommerce analysis reported \$0.89 revenue per paid ChatGPT
+visit versus \$2.45 for paid Google Search, and conversion rates of 0.37\% versus 1.17\%.
+These are third-party industry observations from a working paper under review, not
+randomized platform estimates or our measurements \cite{scanlon2026digiday}. (3) Integrated
+off-chat targeting can leave chat uncluttered and use existing feed inventory. Meta
+announced using Meta AI interactions to personalize content and ads across its apps
+\cite{meta2025aiads}; this establishes the product direction, not incremental lift.
+Consent and privacy remain material constraints. (4) Independent-provider signal licensing
+also keeps ads outside the conversation, but needs permissioned matching, measurement,
+contracts, and a revenue share large enough to cover both parties. (5) Subscriptions and
+affiliate commerce align payment more directly with user intent, but free-tier inference
+cost and the fraction of turns with actionable shopping intent constrain coverage.
+
+\begin{table}[!ht]
+\centering
+\caption{Five routes for funding free AI assistants. Public evidence is limited to sources cited in this section.}
+\label{tab:monetization-routes}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}p{.16\linewidth}p{.18\linewidth}p{.17\linewidth}Xp{.21\linewidth}@{}}
+\toprule
+Route & UX/Trust risk & Inventory source & Primary bottleneck & Public evidence cited \\
+\midrule
+In-output native ads & High answer proximity, trust and neutrality risk & Assistant response & Disclosure and answer neutrality & Perception study \cite{tang2025} \\
+Below-response cards & Lower answer interference, attribution uncertainty & Below-answer placement & Thin eligible-turn share, conversion proof & OpenAI placement guidance, Digiday context \cite{openai2026adshelp,scanlon2026digiday} \\
+Integrated off-chat & Clean chat, consent and privacy friction & Feed and social apps & Permission and unmeasured incremental lift & Meta product announcement \cite{meta2025aiads} \\
+Independent signal licensing & Clean chat, data-sharing concern & External ad partner & Matching, revenue share, double margin & No route-specific source cited here \\
+Subscriptions/affiliate & Low ad intrusion, limited shopping coverage & Subscription or merchant referral & Free-tier inference cost, actionable turns & No route-specific source cited here \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The product idea has prior art: Meta's 2025 announcement and Snap's My AI sponsored-link
+work describe commercial uses of assistant interactions \cite{meta2025aiads,snap2023myai}.
+The offline-encoding plus compact downstream ranker pattern also predates this work.
+K-DCN combines conversation-graph representations and behavioral features for shopping
+CTR prediction. Meta's author-reported 2026 GEM system transfers precomputed foundation
+model representations to downstream ad rankers through LoopFM, reporting conversion and
+CTR improvements across ad surfaces. This is direct prior art for offline encoding and
+fast downstream ranking, but it does not test general assistant-chat signals
+\cite{liu2021kdcn,li2026gem,xiong2026llatte,loopfm2026}. Our bounded contribution is narrower:
+(a) controlled negative ablations of naive LLM-for-ad-choice architectures, (b) a
+synthetic GS-UR benchmark for causal uplift and scripted temporal supersession, and
+(c) a non-circular comparison of serving and break-even costs across monetization routes.
+This does not establish a novel general architecture or real-market ad lift.
+
+\section{Controlled negative ablations}
+Four diagnostics motivate separating extraction from ranking. In a synthetic signal task,
+Qwen3.5-4B LoRA scored 0.4885 test log loss. Its behavior prompts had a 2,488-token test
+median and 2,755-token p95. A four-feature logistic model scored 0.4654, and a
+simulator-informed logistic reference
+scored 0.4557. The last comparator has latent information and is an oracle-like upper
+reference, not a deployable baseline. In a separate 48-ad one-pass choice run, Qwen
+selected zero-based position 8 for every complete user-condition prediction, producing
+100\% position collapse. Its regret exceeded the behavior-and-ad HistGradientBoosting
+baseline by 0.136 (paired 95\% user-bootstrap interval [0.113, 0.159]). The only order
+stability pilot had 0 of 6 pairs choose the same option, so it does not support a broad
+0-of-18 stability claim. Coverage was incomplete: 189 of 200 users had complete
+predictions.
+
+A graph-shaped static JSON extraction plus R-GCN reached 0.1408 mean held-out log loss,
+but a parameter-matched no-edge model reached 0.1291. The graph result therefore does not
+isolate useful message passing. In a different 392-user generated next-category comparison,
+full text improved log loss over behavior by 0.0844 nats per user (family-wise 95\% CI
+[0.0205, 0.1539]). A temporal graph's estimated gain over shuffled graphs was 0.0473,
+with an interval including zero, and it failed the preregistered noninferiority margin
+against text. These are separate tasks and datasets. Together, they argue against claiming
+that typed extraction or a graph is automatically a useful substitute for raw text.
+
+\section{GS-UR and the controlled uplift benchmark}
+GS-UR separates two operations. Stage 1 applies a turn gate and incrementally updates a
+soft state as each conversation turn arrives. It was run on untemplated generated
+conversations, with updates ordered so later turns cannot enter earlier states. Stage 2
+combines those state features with pre-cutoff behavior and fits separate treatment and
+control response models, using T- and X-learners to rank candidate ads by estimated
+incremental response. No CPU inference-latency measurement is present in the run record,
+so we make no sub-millisecond serving claim.
+
+The Phase 1B run used 3,000 synthetic conversations: 1,500 train, 500 validation, and
+1,000 test users, with 48 ads per user and five outcome worlds. Model fitting used seeds
+17, 29, and 43. Paired intervals resample test users 10,000 times (bootstrap seed 117).
+This is one generated conversation population, not three independently generated
+replications. Rows below report the run's three-fit summaries; the exact values are
+generated from the saved CSV. `Lift' is policy lift relative to behavior; regret is
+relative to the per-user oracle. Capture and retention intervals are recomputed from
+saved per-user scores and potential outcomes using 10,000 paired user resamples with seed
+117. `n.e.' marks a ratio whose denominator interval includes zero. Normalized Qini
+intervals come from the saved 10,000-replicate metric output.
+
+\input{../results/gsur-paper-figures/phase1b_main_results_table.tex}
+
+Weak-world lifts were small and their intervals include zero, while Null-world lifts are
+zero by construction and oracle capture and text retention are undefined.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{../results/gsur-paper-figures/fig1_uplift_and_qini.pdf}
+\caption{Policy lift over behavior with paired 95\% user-bootstrap intervals, and
+normalized Qini by outcome world. Null-world capture and retention are undefined.}
+\label{fig:uplift}
+\end{figure}
+\FloatBarrier
+
+In the temporal world, the GS-UR T-learner gained 0.038 per user over behavior
+([0.016, 0.060]), capturing 66.3\% of oracle lift and retaining 78.6\% of full-text lift.
+It captured 98.4\% of 1,500 scripted lifecycle transitions. By comparison, the static
+hard-facts T-learner gained 0.017 ([-0.001, 0.036]) and did not clear zero. GS-UR's
+normalized Qini was 0.835--0.924 across T/X in the medium and temporal worlds, versus
+0.547--0.603 for full text. This is a synthetic ranking result, not evidence of live ad
+conversions. In the conditional-null world, all policy lifts are exactly zero by
+construction, with an exact false-positive rate of 0.000.
+
+\section{Stop-gate audit and serving cost}
+The frozen stop gate failed. Medium-world X-learner full-text retention was 69.5\%, below
+the required 70\%. Stage 1 used 8.08 million payload tokens versus 12.56 million for
+full-text scoring, a 64.3\% token ratio, above the 25\% target. State-update JSON made
+the payload output-heavy: its task-payload tariff cost was \$0.000850 per assumed
+user-month, compared with \$0.000656 for full text per impression. Raw billed telemetry
+cost was \$0.001336 per state refresh and \$0.001396 per full-text impression. There were
+1,556 malformed attempts; all 8,658 calls ultimately completed, with no dropped or
+truncated units. The measured retry burden is included in billed costs.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.86\linewidth]{../results/gsur-paper-figures/fig2_cost_crossover.pdf}
+\caption{One state refresh per assumed user-month compared with one full-text scoring
+call per ad impression. Payload tariff and raw billed-token bases are shown separately.}
+\label{fig:cost}
+\end{figure}
+
+For 50 to 250 monthly impressions, the payload projection is \$0.000850 for one GS-UR
+refresh versus \$0.0328--\$0.1641 for repeated full-text scoring. The billed projection is
+\$0.001336 versus \$0.0698--\$0.3489. These ratios compare token tariffs and call telemetry
+only. They omit static-fact extraction, moderation, infrastructure, and other service
+costs, and assume a 20-turn synthetic dialogue is one user-month.
+
+\section{Non-circular break-even economics}
+We keep profiling-layer break-even separate from full-assistant funding. At 60\% assumed
+consent, 25\% assumed actionable conversations, 250 eligible impressions, and 50\%
+contribution, measured GS-UR costs imply \$0.045 incremental effective cost per thousand
+impressions (eCPM) on the task-payload
+tariff basis and \$0.071 on raw billed telemetry. These thresholds use measured token
+costs and assumed market rates; they do not convert synthetic clicks into dollars.
+
+The full assistant is a different cost object. The cached-input tariff is \$0.058641 per
+typical user-month and \$0.082458 under the assumed 50/40/10 light, typical, and heavy
+workload mix. Both exclude cache writes, moderation, tools, serving, storage, support, and
+acquisition. Meta's 2025 Form 10-K reports \$196.175 billion in ad
+revenue, \$102.469 billion in Family of Apps operating income, and 3.58 billion December
+daily active people. Dividing annual figures by December daily active people and 12 gives
+approximate scale ratios of \$4.57 ad revenue and \$2.39 operating income per DAP-month.
+These company averages are not assistant-user marginal revenue or contribution. Alphabet
+reported \$294.691 billion in Google advertising revenue for 2025, with Search paid clicks
+up 6\% and cost per click up 7\%; those aggregate changes do not identify assistant ad
+lift \cite{meta2025form10k,alphabet2025form10k}.
+
+Under the separate 60\% consent, 25\% actionability, 250-impression, 50\%-contribution
+scenario, covering the \$0.058641 typical assistant API tariff needs \$3.13 incremental
+eCPM for an integrated platform. An independent provider at a 30\% share and with \$0.01
+per-user-month integration cost needs \$12.20 eCPM for its own cost, before a partner's
+own costs. Applying the mixed-workload \$0.082458 tariff instead raises those thresholds
+to \$4.40 and \$16.44. These are algebraic scenario thresholds, not observed market rates.
+The typical cached assistant API tariff is about 1.3\% of Meta's \$4.57 company-wide
+ad-revenue scale ratio. The comparison describes potential cross-subsidy capacity only.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{../results/gsur-paper-figures/fig3_breakeven_frontier.pdf}
+\caption{Required incremental eCPM over assumed actionability and monthly impressions.
+Consent, contribution, revenue share, and costs are fixed to stated scenario inputs.
+No series is an observed conversational ad price.}
+\label{fig:frontier}
+\end{figure}
+
+The economic literature distinguishes prediction from causal incrementality. Large field
+experiments show observational ad-effect estimates can disagree with randomized estimates
+\cite{gordon2019}. A randomized field study of offsite tracking estimates its value in a
+specific Meta setting, but does not set transferable assistant revenue shares
+\cite{wernerfelt2025}. Chai et al. study cross-platform personalization, while
+advertising-funded LLM theory models ad and subscription design; neither supplies a
+measured assistant-chat eCPM for this benchmark \cite{chai2026,ji2026monetizing}.
+The existing natural-data proxy checks are narrow: insurance conversation keywords plus
+web sessions improved user-disjoint HR@3 by 0.0495 (family-wise 95\% CI [0.0270,
+0.0721]) \cite{bruun2024}, but the split was not chronological and the conversations were
+not general assistant chats. VOGUE post-dialogue purchase-likelihood ratings showed no reliable gain
+for dialogue fusion over its profile baseline. Neither is an ad treatment or transaction
+outcome. No eligible public dataset in the reviewed sources joins general assistant
+conversations, pre-treatment behavior, consent, randomized ad assignment, and purchase
+outcomes.
+
+These calculations suggest that amortized profiling can be inexpensive, at
+\$0.045--\$0.071 eCPM under the stated assumptions. Funding the full assistant still
+requires \$3.13--\$4.40 eCPM for an integrated platform or \$12.20--\$16.44 for an
+independent provider under the modeled workloads. Real-world causal lift remains
+unmeasured, so these break-even scenarios do not establish that either route can fund a
+free assistant in practice.
+
+\subsection{Pre-launch stakeholder sizing under stated sensitivity bounds}
+We used 100,000 deterministic Monte Carlo draws to expose decision sensitivity before a
+live test. The model applies the measured temporal T-learner oracle-capture ratio (0.663,
+paired user-bootstrap 95\% interval [0.282, 1.225]) to explicitly stated market-input
+bounds and propagates its bootstrap uncertainty. This cross-context transfer is an
+unvalidated sensitivity assumption, not an empirical calibration. It never converts
+synthetic Phase 1B policy lift to money. Wernerfelt et al.'s randomized Meta study found
+that removing offsite tracking increased median cost per incremental customer by 31\%,
+but this is not an assistant-chat lift or an eCPM prior \cite{wernerfelt2025}. Targeting
+and ad-format effects can interact
+negatively \cite{goldfarb2011targeting}. Accordingly, the ranges below are sensitivity
+bounds, not fitted empirical distributions.
+
+\begin{table}[!ht]
+\centering
+\caption{Sensitivity over stated ranges, not measured market lift. Dollar values are per user-month except eCPM.}
+\label{tab:prelaunch-sizing}
+\scriptsize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Case & Eligible $\Delta$eCPM & Profiling ROI & Integrated typical coverage & Independent typical coverage & Integrated typical net \\
+\midrule
+Bear & \$0.033 & 0.04$\times$ & 0.02$\times$ & 0.00$\times$ & $-$\$0.059 \\
+Base & \$0.398 & 9.30$\times$ & 0.13$\times$ & 0.03$\times$ & $-$\$0.052 \\
+Bull & \$3.480 & 1042$\times$ & 21.36$\times$ & 7.69$\times$ & \$1.193 \\
+Monte Carlo P10 & \$0.075 & 2.42$\times$ & 0.03$\times$ & 0.00$\times$ & -- \\
+Monte Carlo P50 & \$0.460 & 21.14$\times$ & 0.24$\times$ & 0.04$\times$ & -- \\
+Monte Carlo P90 & \$1.528 & 108.08$\times$ & 1.36$\times$ & 0.26$\times$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Under these stated bounds, $P(\mathrm{profiling\ ROI}>1)$ is 95.7\% using the raw-billed
+refresh cost (97.2\% on the payload-tariff basis). This supports a \textbf{conditional GO}
+to a 1\% consented live A/B test for an integrated platform, not a rollout. The probability
+that incremental integrated contribution covers the full cached assistant tariff is 14.8\%
+for typical use and 9.4\% for the mixed workload. For an independent provider, the
+probability of full break-even is 0.4\% typical and 0.1\% mixed, so the modeled decision is
+\textbf{NO-GO} for funding the full free tier on licensed signals alone. The largest
+rank-sensitivity association is relative targeting lift (Spearman $\rho=0.53$), followed by
+eligible impression volume ($\rho=0.43$) and measured capture ratio uncertainty ($\rho=0.23$).
+These probabilities are conditional on uniform
+draws over the documented sensitivity bounds and do not predict live outcomes.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{../results/gsur-paper-figures/fig4_prelaunch_sizing.pdf}
+\caption{Decision sensitivity over stated ranges. The left panel shows implied eligible $\Delta$eCPM and profiling/full-funding references. The right panel reports conditional probabilities and Spearman sensitivity associations. None is measured market lift.}
+\label{fig:prelaunch-sizing}
+\end{figure}
+
+\begin{table}[!ht]
+\centering
+\caption{Offline-to-online pre-rollout evidence bridge.}
+\label{tab:prelaunch-bridge}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}XX@{}}
+\toprule
+Stage & Internal platform evidence before a live A/B & External prior-based sizing in this analysis \\
+\midrule
+Chronological shadow replay & Replay frozen decisions on time-ordered historical traffic and measure eligibility, overlap, and delivery constraints. & Bounds consent, actionability, impressions, overlap, and eCPM without claiming platform logs. \\
+$\Delta$NE-to-revenue calibration & Calibrate incremental net earnings to randomized historical revenue outcomes by inventory and cohort. & Shows cost-coverage thresholds only; no conversion from synthetic policy lift to dollars. \\
+Doubly-robust IPS & Estimate policy value from logged propensities and outcomes, then validate against randomized holdout. & Cannot estimate counterfactual policy value without logged actions, propensities, and outcomes. \\
+Decision & Use calibrated replay to choose a preregistered, consented 1\% randomized test. & Prior sensitivity supports testing integrated profiling; it does not support full-tier rollout or independent funding. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+\section{Limitations and field validation}
+The 3,000 users, conversations, commercial goals, potential outcomes, and lifecycle labels
+are synthetic. Transition labels are automated and scripted. The policy model sees known
+simulator potential outcomes only during evaluation. The 98.4\% transition capture rate
+measures agreement with scripted transitions, not human semantic validity. The 0\% null
+false-positive rate follows from the conditional-null design and is not a deployment
+guarantee. Cost and economic frontiers use assumed rates and published API tariffs. The
+Digiday CTR-adjacent revenue and conversion figures are observational third-party context.
+The benchmark neither measures user trust nor establishes that a platform's ad treatment
+is neutral.
+
+A decisive next test requires a consented, randomized field experiment. Before any
+conversation signal is used, eligible users would separately opt in to the stated purpose
+and data retention. Within that population, randomize at the user level between a
+pre-registered behavior-only allocation and the same allocator augmented with the
+time-stamped soft state. Hold inventory, bids, frequency caps, creative, and eligibility
+constant. Use a concurrent no-ad or business-as-usual holdout to estimate incremental
+conversions and revenue, not attributed conversions alone. Pre-register the primary
+incremental contribution outcome, user-level clustering, minimum detectable effect,
+multiple-testing correction, privacy exclusions, and stopping rule. Report consent
+selection, missing outcomes, attrition, and spillovers. A separate randomized UX arm is
+needed to compare below-response ads with off-chat targeting on trust and task outcomes.
+Until such evidence exists, conclusions here remain synthetic and economic break-even
+remains conditional.
+
+\section*{Prior-work note}
+The architectural pattern is not claimed as new. Recent work on conversational advertising,
+one-pass decision models, and conversational recommendation further bounds the claim
+\cite{tang2025,wang2026jev,zhang2026chinesedecision}. The contribution is the saved
+controlled synthetic comparison and its negative stop-gate result, not a validated
+commercial product or an established general method.
+
+\bibliographystyle{plainurl}
+\bibliography{gsur_ad_funded_ai}
+
+\clearpage
+\appendix
+\begin{landscape}
+\section{Complete Phase 1B Results}
+{\scriptsize
+\renewcommand{\arraystretch}{0.90}
+\input{../results/gsur-paper-figures/phase1b_results_table.tex}
+}
+\end{landscape}
+\end{document}

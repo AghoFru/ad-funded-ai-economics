@@ -1,0 +1,145 @@
+{
+  "classification": "prior-based pre-launch decision sensitivity, not measured market lift",
+  "seed": 20261212,
+  "draws": 100000,
+  "capture_ratio_measured_phase1b": 0.6627906976744184,
+  "capture_ratio_paired_user_bootstrap_ci95": [
+    0.2823985042735042,
+    1.2250201612903227
+  ],
+  "capture_ratio_bootstrap_quantiles": {
+    "P10": 0.4068544366899301,
+    "P50": 0.6639140233442096,
+    "P90": 0.9940155403478756
+  },
+  "refresh_cost_usd": {
+    "payload": 0.0008496209333333333,
+    "billed": 0.0013357854733333332
+  },
+  "ai_costs_usd": {
+    "typical": 0.058641,
+    "mixed": 0.082458
+  },
+  "delta_ecpm_eligible_usd_quantiles": {
+    "P10": 0.07521935927343175,
+    "P25": 0.19531776506425907,
+    "P50": 0.4595763035063285,
+    "P75": 0.9176032983939858,
+    "P90": 1.5278878216933234
+  },
+  "integrated_profiling_roi_quantiles": {
+    "P10": 2.415385859005391,
+    "P25": 7.2234506904636,
+    "P50": 21.135326555058008,
+    "P75": 52.52742930482123,
+    "P90": 108.07795873472232
+  },
+  "p_profiling_roi_gt_1": 0.95656,
+  "p_payload_profiling_roi_gt_1": 0.97177,
+  "p_full_ai_funded_ge_100_percent": {
+    "typical": 0.14826,
+    "mixed": 0.09368
+  },
+  "coverage": {
+    "integrated": {
+      "typical": {
+        "coverage_quantiles": [
+          0.026374051389488295,
+          0.08099598357108281,
+          0.2416206162672848,
+          0.6318625290255117,
+          1.3600634709270463
+        ],
+        "net_contribution_usd_quantiles": [
+          -0.05773887027289822,
+          -0.05457471363617145,
+          -0.045181870633888725,
+          -0.022358240713630413,
+          0.020318021784073877
+        ],
+        "p_full_break_even": 0.14826
+      },
+      "mixed": {
+        "coverage_quantiles": [
+          0.018756224350954222,
+          0.05760126940493181,
+          0.17183141185245637,
+          0.44935664901628736,
+          0.9672255208546523
+        ],
+        "net_contribution_usd_quantiles": [
+          -0.08155587027289822,
+          -0.07839171363617146,
+          -0.06899887063388874,
+          -0.04617524071363042,
+          -0.003498978215926127
+        ],
+        "p_full_break_even": 0.09368
+      }
+    },
+    "independent": {
+      "typical": {
+        "coverage_quantiles": [
+          0.004732033644649468,
+          0.014736485532861157,
+          0.044465729343573075,
+          0.11918071675388694,
+          0.2612610089416648
+        ],
+        "net_contribution_usd_quantiles": [
+          -0.06899191681037291,
+          -0.06844104756346629,
+          -0.0667332855176296,
+          -0.06242043315122523,
+          -0.05416738312429371
+        ],
+        "p_full_break_even": 0.00417
+      },
+      "mixed": {
+        "coverage_quantiles": [
+          0.003365242729097109,
+          0.010480029204352653,
+          0.03162233906275278,
+          0.08475680238624128,
+          0.18579891369361573
+        ],
+        "net_contribution_usd_quantiles": [
+          -0.09280891681037291,
+          -0.0922580475634663,
+          -0.0905502855176296,
+          -0.08623743315122523,
+          -0.07798438312429372
+        ],
+        "p_full_break_even": 0.00139
+      }
+    }
+  },
+  "rank_sensitivity_spearman_vs_integrated_ad_contribution": {
+    "base_feed_ecpm_usd": 0.3661935623572754,
+    "relative_targeting_lift": 0.5284301046350711,
+    "signal_overlap": -0.19918315815571033,
+    "consent_rate": 0.26115417598424745,
+    "actionable_user_share": 0.2811278151592048,
+    "eligible_monthly_impressions": 0.430388961490075,
+    "contribution_margin": 0.17790953206171897,
+    "independent_revenue_share": -0.0014399630555279967,
+    "identity_match_rate": -0.0036308631285030864,
+    "independent_integration_cost_usd": 0.000605687915892569,
+    "measured_capture_ratio": 0.22983308709441932
+  },
+  "rank_sensitivity_spearman_vs_independent_ad_contribution": {
+    "base_feed_ecpm_usd": 0.3584474872827248,
+    "relative_targeting_lift": 0.5172350409601476,
+    "signal_overlap": -0.1941716533534332,
+    "consent_rate": 0.2555846313335265,
+    "actionable_user_share": 0.2756658192667346,
+    "eligible_monthly_impressions": 0.4219585860579279,
+    "contribution_margin": 0.17469269849939728,
+    "independent_revenue_share": 0.12415655362323166,
+    "identity_match_rate": 0.14196902913181295,
+    "independent_integration_cost_usd": 0.0017712335962051236,
+    "measured_capture_ratio": 0.22564195243477622
+  },
+  "most_variance_association": "relative_targeting_lift",
+  "independent_most_variance_association": "relative_targeting_lift"
+}
