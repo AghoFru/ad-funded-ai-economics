@@ -2,9 +2,9 @@
 
 ## Question and result
 
-Can interests inferred from LLM chats support ad revenue to help fund free LLMs? I test this
-targeting approach on 3,000 generated users and estimate whether the ad revenue could cover
-inference costs.
+Could ad targeting based on interests inferred from LLM chats have provided another revenue
+source for free LLMs and covered inference costs? I tested this approach on 3,000 generated
+users and estimated its break-even point.
 
 Chat-derived profiles improved ad targeting in the medium, strong, and temporal scenarios.
 Targeting did not improve when chats contained no ad-relevant information. In the temporal
@@ -12,13 +12,13 @@ scenario, policy value improved by 0.038 per user (95% uncertainty range: 0.016 
 three model fits reused the same users.
 
 Under the modeled assumptions, 0.42% of typical and 0.14% of mixed scenario combinations covered
-full-tier costs. I did not measure real ad revenue. These break-even figures use simulated ad
-performance and assumed market inputs, so they are not market predictions.
+full-tier costs. I did not measure real ad revenue. These break-even figures used simulated ad
+performance and assumed market inputs, so they did not predict market results.
 
 ## Scope
 
-I used generated conversations and users, so these results do not measure live ad performance,
-user trust, or production performance. My profile-to-ranking approach overlaps prior work, including
+I used generated conversations and users, so these results did not measure live ad performance,
+user trust, or production performance. I found substantial overlap with prior work, including
 [Meta AI ads](https://about.fb.com/news/2025/10/improving-your-recommendations-apps-ai-meta/),
 [K-DCN](https://arxiv.org/abs/2104.14899), and [Snap My AI sponsored links](https://newsroom.snap.com/evolving-my-ai-with-sponsored-links-powered-by-microsoft-advertising).
 
