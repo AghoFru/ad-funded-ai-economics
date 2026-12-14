@@ -2,23 +2,21 @@
 
 ## Result
 
-In a synthetic benchmark of 3,000 generated users, a conversation-derived profile improved
-policy value over behavior-only ranking in the medium, strong, and temporal outcome worlds.
-For the temporal world, the T-learner gain was 0.038 units per user (paired user-bootstrap 95%
-interval [0.016, 0.060]). The null world showed no gain. The three fit seeds share one generated
-population, so they are not independent replications.
+Using 3,000 generated users, conversation profiles improved ad ranking over behavior-only
+ranking in the medium, strong, and temporal scenarios. In the temporal scenario, the estimated
+gain was 0.038 per user, with a 95% uncertainty range from 0.016 to 0.060. There was no gain in
+the null scenario. The three model fits reused the same generated users, so they are not three
+independent replications.
 
-The break-even analysis is scenario sensitivity, not a market forecast. After correcting the
-independent-provider margin calculation, full-tier break-even probabilities were 0.42% for the
-typical scenario and 0.14% for the mixed scenario. The calculation transfers synthetic capture
-to assumed market lift without empirical calibration. It does not turn simulated clicks or
-policy lift into dollars.
+The break-even figures are what-if results, not predictions. We tested combinations of assumed
+market inputs using simulated ad performance. After correcting the provider-margin calculation,
+0.42% of typical and 0.14% of mixed combinations covered full-tier costs. No real ad sales or
+revenue were measured.
 
 ## Scope
 
-These results establish behavior in the stated synthetic benchmark. They do not measure live ad
-lift, user trust, or production performance. Conversation data and lifecycle labels are generated
-and scripted. The profile-to-ranking approach also has substantial prior art, including
+All conversations and users are generated. The study does not measure live ad results, user
+trust, or production performance. The profile-to-ranking approach overlaps prior work, including
 [Meta AI ads](https://about.fb.com/news/2025/10/improving-your-recommendations-apps-ai-meta/),
 [K-DCN](https://arxiv.org/abs/2104.14899), and [Snap My AI sponsored links](https://newsroom.snap.com/evolving-my-ai-with-sponsored-links-powered-by-microsoft-advertising).
 
