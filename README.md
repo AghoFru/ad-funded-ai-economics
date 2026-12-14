@@ -2,16 +2,15 @@
 
 ## Result
 
-Using 3,000 generated users, conversation profiles improved ad ranking over behavior-only
-ranking in the medium, strong, and temporal scenarios. In the temporal scenario, the estimated
-gain was 0.038 per user, with a 95% uncertainty range from 0.016 to 0.060. There was no gain in
-the null scenario. The three model fits reused the same generated users, so they are not three
-independent replications.
+We tested whether interests extracted from AI chats improve ad targeting beyond behavior data
+alone. In simulations with 3,000 generated users, chat-derived profiles improved ad targeting
+in the medium, strong, and temporal scenarios. In the null scenario, chats added no ad-relevant
+information, and targeting did not improve. In the temporal scenario, the estimated improvement
+was 0.038 per user (95% uncertainty range: 0.016 to 0.060). The three model fits reused the same
+users.
 
-The break-even figures are what-if results, not predictions. We tested combinations of assumed
-market inputs using simulated ad performance. After correcting the provider-margin calculation,
-0.42% of typical and 0.14% of mixed combinations covered full-tier costs. No real ad sales or
-revenue were measured.
+Under the modeled assumptions, 0.42% of typical and 0.14% of mixed scenarios covered full-tier
+costs. These are what-if calculations, not market predictions. No real ad revenue was measured.
 
 ## Scope
 
