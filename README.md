@@ -1,13 +1,15 @@
 # Conversational ad uplift and platform economics
 
-## Result
+## Question and result
 
-We tested whether interests extracted from AI chats improve ad targeting beyond behavior data
-alone. In simulations with 3,000 generated users, chat-derived profiles improved ad targeting
-in the medium, strong, and temporal scenarios. In the null scenario, chats added no ad-relevant
-information, and targeting did not improve. In the temporal scenario, the estimated improvement
-was 0.038 per user (95% uncertainty range: 0.016 to 0.060). The three model fits reused the same
-users.
+Can ads informed by LLM conversations become another revenue source for free LLMs? We test one
+path: infer interests from chats, use them to target ads, and estimate whether the added ad value
+could cover inference costs.
+
+In simulations with 3,000 generated users, chat-derived profiles improved ad targeting when
+conversations contained useful signals. They did not help when chats contained no ad-relevant
+information. In the temporal scenario, the estimated improvement was 0.038 per user (95%
+uncertainty range: 0.016 to 0.060). The three model fits reused the same users.
 
 Under the modeled assumptions, 0.42% of typical and 0.14% of mixed scenarios covered full-tier
 costs. These are what-if calculations, not market predictions. No real ad revenue was measured.
